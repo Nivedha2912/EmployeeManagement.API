@@ -28,9 +28,20 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// 6. Configure CORS for React Frontend
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ReactFrontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 var app = builder.Build();
 
-// 6. Centralized Exception Handling
+// 7. Centralized Exception Handling
 app.UseExceptionHandler(errorApp =>
 {
     errorApp.Run(async context =>
@@ -46,23 +57,26 @@ app.UseExceptionHandler(errorApp =>
     });
 });
 
-// 7. Configure Swagger UI
+// 8. Configure Swagger UI
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-// 8. HTTPS Redirection
+// 9. HTTPS Redirection
 app.UseHttpsRedirection();
 
-// 9. Authorization
+// 10. Enable CORS
+app.UseCors("ReactFrontend");
+
+// 11. Authorization
 app.UseAuthorization();
 
-// 10. Map Controllers
+// 12. Map Controllers
 app.MapControllers();
 
-// 11. Run Application
+// 13. Run Application
 app.Run();
 
 
